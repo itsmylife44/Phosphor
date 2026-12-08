@@ -23,7 +23,7 @@ func TestPackets(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []byte{0x75, 0x12, 0x01, 0x01, 0x01, 0x0A, 10, 20, 30, 0, 2, 0}
-	if got := f.sent[1]; len(got) != 65 || string(got[:len(want)]) != string(want) {
+	if got := f.sent[len(f.sent)-1]; len(got) != 65 || string(got[:len(want)]) != string(want) {
 		t.Errorf("static packet % x", got[:12])
 	}
 	for _, p := range f.sent {

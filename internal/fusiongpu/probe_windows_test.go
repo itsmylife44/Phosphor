@@ -34,21 +34,20 @@ func TestColors(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		steps := [][3]uint8{{255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {255, 255, 255}}
-		for z, s := range steps {
-			if err := c.Static(z, s[0], s[1], s[2]); err != nil {
-				t.Fatalf("zone %d: %v", z, err)
+		all := func(name string, typ, mode, speed byte, r, g, b uint8) {
+			for z := 0; z < Zones; z++ {
+				if err := c.send(typ, mode, speed, z, r, g, b); err != nil {
+					t.Fatalf("%s zone %d: %v", name, z, err)
+				}
+				time.Sleep(120 * time.Millisecond)
 			}
-			t.Logf("zone %d <- %v", z, s)
-			time.Sleep(3 * time.Second)
+			t.Log(name)
+			time.Sleep(8 * time.Second)
 		}
-		for z := 0; z < Zones; z++ {
-			if err := c.Static(z, 34, 211, 238); err != nil {
-				t.Fatalf("zone %d: %v", z, err)
-			}
-			time.Sleep(120 * time.Millisecond)
-		}
-		t.Log("all zones <- teal")
+		all("1 static red, all zones", 0x12, 0x01, 0x00, 255, 0, 0)
+		all("2 direct green, all zones", 0x16, 0x00, 0x00, 0, 255, 0)
+		all("3 off, all zones", 0x12, 0x00, 0x00, 0, 0, 0)
+		all("4 static blue, all zones", 0x12, 0x01, 0x01, 0, 0, 255)
 		return
 	}
 	t.Fatal("no Gigabyte Radeon card found")
